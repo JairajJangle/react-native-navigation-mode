@@ -5,31 +5,38 @@
     "build:android": {
       "env": ["ORG_GRADLE_PROJECT_newArchEnabled"],
       "inputs": [
+        "$TURBO_ROOT$/package.json",
+        "$TURBO_ROOT$/android",
+        "!$TURBO_ROOT$/android/build",
+        "$TURBO_ROOT$/src/*.ts",
+        "$TURBO_ROOT$/src/*.tsx",
         "package.json",
         "android",
+        "!android/.gradle",
         "!android/build",
+        "!android/app/build",
+        "!android/app/.cxx",
         "src/*.ts",
-        "src/*.tsx",
-        "example/package.json",
-        "example/android",
-        "!example/android/.gradle",
-        "!example/android/build",
-        "!example/android/app/build"
+        "src/*.tsx"
       ],
       "outputs": []
     },
     "build:ios": {
       "env": ["RCT_NEW_ARCH_ENABLED"],
       "inputs": [
+        "$TURBO_ROOT$/package.json",
+        "$TURBO_ROOT$/*.podspec",
+        "$TURBO_ROOT$/ios",
+        "$TURBO_ROOT$/src/*.ts",
+        "$TURBO_ROOT$/src/*.tsx",
         "package.json",
-        "*.podspec",
+        "Gemfile",
+        "Gemfile.lock",
         "ios",
+        "!ios/build",
+        "!ios/Pods",
         "src/*.ts",
-        "src/*.tsx",
-        "example/package.json",
-        "example/ios",
-        "!example/ios/build",
-        "!example/ios/Pods"
+        "src/*.tsx"
       ],
       "outputs": []
     }

@@ -85,6 +85,17 @@ describe('index.tsx', () => {
       expect(NativeNavigationMode!.isGestureNavigation).toHaveBeenCalled();
     });
 
+    it.each([
+      'getNavigationMode',
+      'isGestureNavigation',
+      'getNavigationBarHeight',
+    ] as const)('%s passes a native rejection through', async (method) => {
+      const failure = new Error('native failure');
+      (NativeNavigationMode![method] as jest.Mock).mockRejectedValue(failure);
+
+      await expect(Module[method]()).rejects.toBe(failure);
+    });
+
     it('getNavigationBarHeight delegates to native module', async () => {
       (
         NativeNavigationMode!.getNavigationBarHeight as jest.Mock
@@ -106,7 +117,7 @@ describe('index.tsx', () => {
         () => new Promise(() => {})
       );
 
-      const { result } = renderHook(() => Module.useNavigationMode());
+      const { result } = await renderHook(() => Module.useNavigationMode());
       expect(result.current.loading).toBe(true);
       expect(result.current.navigationMode).toBeNull();
     });
@@ -117,7 +128,7 @@ describe('index.tsx', () => {
         mockData
       );
 
-      const { result } = renderHook(() => Module.useNavigationMode());
+      const { result } = await renderHook(() => Module.useNavigationMode());
 
       await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -131,7 +142,7 @@ describe('index.tsx', () => {
         mockError
       );
 
-      const { result } = renderHook(() => Module.useNavigationMode());
+      const { result } = await renderHook(() => Module.useNavigationMode());
 
       await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -153,7 +164,7 @@ describe('index.tsx', () => {
         .mockResolvedValueOnce({ type: '3_button', navigationBarHeight: 48 }) // portrait
         .mockResolvedValueOnce({ type: '3_button', navigationBarHeight: 24 }); // landscape
 
-      const { result } = renderHook(() => Module.useNavigationMode());
+      const { result } = await renderHook(() => Module.useNavigationMode());
       await waitFor(() => expect(result.current.loading).toBe(false));
       expect(result.current.navigationMode).toEqual({
         type: '3_button',
@@ -200,7 +211,7 @@ describe('index.tsx', () => {
         )
         .mockResolvedValue({ type: '3_button', navigationBarHeight: 24 });
 
-      const { result } = renderHook(() => Module.useNavigationMode());
+      const { result } = await renderHook(() => Module.useNavigationMode());
       expect(result.current.loading).toBe(true);
 
       // Rotation fires while the initial fetch is still in flight, superseding it.
@@ -249,7 +260,7 @@ describe('index.tsx', () => {
           .mockResolvedValueOnce({ type: '3_button', navigationBarHeight: 48 })
           .mockResolvedValue({ type: '3_button', navigationBarHeight: 24 }); // settled
 
-        const { result } = renderHook(() => Module.useNavigationMode());
+        const { result } = await renderHook(() => Module.useNavigationMode());
         await act(async () => {}); // flush the initial fetch
         expect(result.current.loading).toBe(false);
 
@@ -293,7 +304,7 @@ describe('index.tsx', () => {
         const mock = NativeNavigationMode!.getNavigationMode as jest.Mock;
         mock.mockResolvedValue({ type: '3_button', navigationBarHeight: 48 });
 
-        const { unmount } = renderHook(() => Module.useNavigationMode());
+        const { unmount } = await renderHook(() => Module.useNavigationMode());
         await act(async () => {}); // flush the initial fetch
 
         await act(async () => {
@@ -304,8 +315,8 @@ describe('index.tsx', () => {
         });
         expect(mock).toHaveBeenCalledTimes(2);
 
-        unmount();
-        act(() => {
+        await unmount();
+        await act(async () => {
           jest.advanceTimersByTime(1000);
         });
         expect(mock).toHaveBeenCalledTimes(2); // no fetch after unmount
@@ -328,7 +339,7 @@ describe('index.tsx', () => {
         .mockResolvedValueOnce({ type: '3_button', navigationBarHeight: 48 })
         .mockResolvedValueOnce({ type: 'gesture', navigationBarHeight: 0 });
 
-      const { result } = renderHook(() => Module.useNavigationMode());
+      const { result } = await renderHook(() => Module.useNavigationMode());
       await waitFor(() => expect(result.current.loading).toBe(false));
       expect(mock).toHaveBeenCalledTimes(1);
 
@@ -361,12 +372,122 @@ describe('index.tsx', () => {
         navigationBarHeight: 48,
       });
 
-      const { result, unmount } = renderHook(() => Module.useNavigationMode());
+      const { result, unmount } = await renderHook(() =>
+        Module.useNavigationMode()
+      );
       await waitFor(() => expect(result.current.loading).toBe(false));
 
-      unmount();
+      await unmount();
       expect(dimsRemove).toHaveBeenCalledTimes(1);
       expect(appRemove).toHaveBeenCalledTimes(1);
+    });
+
+    it('wraps a rejection that is not an Error', async () => {
+      (NativeNavigationMode!.getNavigationMode as jest.Mock).mockRejectedValue(
+        'plain string'
+      );
+
+      const { result } = await renderHook(() => Module.useNavigationMode());
+      await waitFor(() => expect(result.current.loading).toBe(false));
+
+      expect(result.current.navigationMode).toBeNull();
+      expect(result.current.error).toEqual(new Error('Unknown error'));
+    });
+
+    it('keeps the last mode when a re-fetch fails and clears the error once one succeeds', async () => {
+      let appHandler: ((s: string) => void) | undefined;
+      jest
+        .spyOn(AppState, 'addEventListener')
+        .mockImplementation((_type, handler) => {
+          appHandler = handler as (s: string) => void;
+          return { remove: jest.fn() };
+        });
+
+      const failure = new Error('native failure');
+      (NativeNavigationMode!.getNavigationMode as jest.Mock)
+        .mockResolvedValueOnce({ type: '3_button', navigationBarHeight: 48 })
+        .mockRejectedValueOnce(failure)
+        .mockResolvedValueOnce({ type: 'gesture', navigationBarHeight: 24 });
+
+      const { result } = await renderHook(() => Module.useNavigationMode());
+      await waitFor(() => expect(result.current.loading).toBe(false));
+
+      await act(async () => appHandler?.('active'));
+      expect(result.current).toEqual({
+        navigationMode: { type: '3_button', navigationBarHeight: 48 },
+        loading: false,
+        error: failure,
+      });
+
+      await act(async () => appHandler?.('active'));
+      expect(result.current).toEqual({
+        navigationMode: { type: 'gesture', navigationBarHeight: 24 },
+        loading: false,
+        error: null,
+      });
+    });
+
+    it('runs a single settle re-fetch after a burst of Dimensions changes', async () => {
+      jest.useFakeTimers();
+      try {
+        let dimsHandler: (() => void) | undefined;
+        jest
+          .spyOn(Dimensions, 'addEventListener')
+          .mockImplementation((_type, handler) => {
+            dimsHandler = handler as unknown as () => void;
+            return { remove: jest.fn() } as unknown as EmitterSubscription;
+          });
+
+        const mock = NativeNavigationMode!.getNavigationMode as jest.Mock;
+        mock.mockResolvedValue({ type: '3_button', navigationBarHeight: 48 });
+
+        await renderHook(() => Module.useNavigationMode());
+        await act(async () => {});
+        expect(mock).toHaveBeenCalledTimes(1);
+
+        await act(async () => dimsHandler?.());
+        await act(async () => {
+          jest.advanceTimersByTime(100);
+        });
+        await act(async () => dimsHandler?.());
+        expect(mock).toHaveBeenCalledTimes(3);
+
+        await act(async () => {
+          jest.advanceTimersByTime(1000);
+        });
+        expect(mock).toHaveBeenCalledTimes(4);
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    it('resolves to gesture navigation on iOS without calling the native module', async () => {
+      Platform.OS = 'ios';
+
+      const { result } = await renderHook(() => Module.useNavigationMode());
+      await waitFor(() => expect(result.current.loading).toBe(false));
+
+      expect(result.current).toEqual({
+        navigationMode: {
+          type: 'gesture',
+          isGestureNavigation: true,
+          navigationBarHeight: 0,
+        },
+        loading: false,
+        error: null,
+      });
+      expect(NativeNavigationMode!.getNavigationMode).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('exports', () => {
+    it('exposes the same functions as named and default exports', () => {
+      expect(Module.default).toEqual({
+        getNavigationMode: Module.getNavigationMode,
+        isGestureNavigation: Module.isGestureNavigation,
+        getNavigationBarHeight: Module.getNavigationBarHeight,
+        useNavigationMode: Module.useNavigationMode,
+      });
     });
   });
 

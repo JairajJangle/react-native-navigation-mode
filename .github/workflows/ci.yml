@@ -136,14 +136,17 @@ jobs:
           fi
 
       - name: Build example for iOS
+        # `shell: bash` enables pipefail, so a failed build is not hidden by `tee`.
+        shell: bash
         run: |
-          yarn turbo run build:ios --cache-dir="${{ env.TURBO_CACHE_DIR }}" 2>&1 | grep -i error > ios_errorlog.txt
-      
-      - name: Upload iOS error log
+          yarn turbo run build:ios --cache-dir="${{ env.TURBO_CACHE_DIR }}" 2>&1 | tee ios_build.log
+
+      - name: Upload iOS build log
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ios-error-log
-          path: ios_errorlog.txt
+          name: ios-build-log
+          path: ios_build.log
 
   publish-npm:
     needs: [lint, test, build-library, build-android, build-ios]

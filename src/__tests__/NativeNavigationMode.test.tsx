@@ -53,4 +53,27 @@ describe('Issue #20 Reproduction', () => {
     const NativeModule = require('../NativeNavigationMode').default;
     expect(NativeModule).toBe(mockModule);
   });
+
+  it('should not look up the module on iOS', () => {
+    const getEnforcing = jest.fn();
+    jest.doMock('react-native', () => ({
+      Platform: { OS: 'ios', select: jest.fn() },
+      TurboModuleRegistry: { getEnforcing },
+    }));
+
+    const NativeModule = require('../NativeNavigationMode').default;
+    expect(NativeModule).toBeNull();
+    expect(getEnforcing).not.toHaveBeenCalled();
+  });
+
+  it('should request the module under its registered native name', () => {
+    const getEnforcing = jest.fn(() => ({}));
+    jest.doMock('react-native', () => ({
+      Platform: { OS: 'android', select: jest.fn() },
+      TurboModuleRegistry: { getEnforcing },
+    }));
+
+    require('../NativeNavigationMode');
+    expect(getEnforcing).toHaveBeenCalledWith('NavigationMode');
+  });
 });

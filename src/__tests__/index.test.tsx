@@ -117,7 +117,7 @@ describe('index.tsx', () => {
         () => new Promise(() => {})
       );
 
-      const { result } = renderHook(() => Module.useNavigationMode());
+      const { result } = await renderHook(() => Module.useNavigationMode());
       expect(result.current.loading).toBe(true);
       expect(result.current.navigationMode).toBeNull();
     });
@@ -128,7 +128,7 @@ describe('index.tsx', () => {
         mockData
       );
 
-      const { result } = renderHook(() => Module.useNavigationMode());
+      const { result } = await renderHook(() => Module.useNavigationMode());
 
       await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -142,7 +142,7 @@ describe('index.tsx', () => {
         mockError
       );
 
-      const { result } = renderHook(() => Module.useNavigationMode());
+      const { result } = await renderHook(() => Module.useNavigationMode());
 
       await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -164,7 +164,7 @@ describe('index.tsx', () => {
         .mockResolvedValueOnce({ type: '3_button', navigationBarHeight: 48 }) // portrait
         .mockResolvedValueOnce({ type: '3_button', navigationBarHeight: 24 }); // landscape
 
-      const { result } = renderHook(() => Module.useNavigationMode());
+      const { result } = await renderHook(() => Module.useNavigationMode());
       await waitFor(() => expect(result.current.loading).toBe(false));
       expect(result.current.navigationMode).toEqual({
         type: '3_button',
@@ -211,7 +211,7 @@ describe('index.tsx', () => {
         )
         .mockResolvedValue({ type: '3_button', navigationBarHeight: 24 });
 
-      const { result } = renderHook(() => Module.useNavigationMode());
+      const { result } = await renderHook(() => Module.useNavigationMode());
       expect(result.current.loading).toBe(true);
 
       // Rotation fires while the initial fetch is still in flight, superseding it.
@@ -260,7 +260,7 @@ describe('index.tsx', () => {
           .mockResolvedValueOnce({ type: '3_button', navigationBarHeight: 48 })
           .mockResolvedValue({ type: '3_button', navigationBarHeight: 24 }); // settled
 
-        const { result } = renderHook(() => Module.useNavigationMode());
+        const { result } = await renderHook(() => Module.useNavigationMode());
         await act(async () => {}); // flush the initial fetch
         expect(result.current.loading).toBe(false);
 
@@ -304,7 +304,7 @@ describe('index.tsx', () => {
         const mock = NativeNavigationMode!.getNavigationMode as jest.Mock;
         mock.mockResolvedValue({ type: '3_button', navigationBarHeight: 48 });
 
-        const { unmount } = renderHook(() => Module.useNavigationMode());
+        const { unmount } = await renderHook(() => Module.useNavigationMode());
         await act(async () => {}); // flush the initial fetch
 
         await act(async () => {
@@ -315,7 +315,7 @@ describe('index.tsx', () => {
         });
         expect(mock).toHaveBeenCalledTimes(2);
 
-        unmount();
+        await unmount();
         await act(async () => {
           jest.advanceTimersByTime(1000);
         });
@@ -339,7 +339,7 @@ describe('index.tsx', () => {
         .mockResolvedValueOnce({ type: '3_button', navigationBarHeight: 48 })
         .mockResolvedValueOnce({ type: 'gesture', navigationBarHeight: 0 });
 
-      const { result } = renderHook(() => Module.useNavigationMode());
+      const { result } = await renderHook(() => Module.useNavigationMode());
       await waitFor(() => expect(result.current.loading).toBe(false));
       expect(mock).toHaveBeenCalledTimes(1);
 
@@ -372,10 +372,12 @@ describe('index.tsx', () => {
         navigationBarHeight: 48,
       });
 
-      const { result, unmount } = renderHook(() => Module.useNavigationMode());
+      const { result, unmount } = await renderHook(() =>
+        Module.useNavigationMode()
+      );
       await waitFor(() => expect(result.current.loading).toBe(false));
 
-      unmount();
+      await unmount();
       expect(dimsRemove).toHaveBeenCalledTimes(1);
       expect(appRemove).toHaveBeenCalledTimes(1);
     });
@@ -385,7 +387,7 @@ describe('index.tsx', () => {
         'plain string'
       );
 
-      const { result } = renderHook(() => Module.useNavigationMode());
+      const { result } = await renderHook(() => Module.useNavigationMode());
       await waitFor(() => expect(result.current.loading).toBe(false));
 
       expect(result.current.navigationMode).toBeNull();
@@ -407,7 +409,7 @@ describe('index.tsx', () => {
         .mockRejectedValueOnce(failure)
         .mockResolvedValueOnce({ type: 'gesture', navigationBarHeight: 24 });
 
-      const { result } = renderHook(() => Module.useNavigationMode());
+      const { result } = await renderHook(() => Module.useNavigationMode());
       await waitFor(() => expect(result.current.loading).toBe(false));
 
       await act(async () => appHandler?.('active'));
@@ -439,7 +441,7 @@ describe('index.tsx', () => {
         const mock = NativeNavigationMode!.getNavigationMode as jest.Mock;
         mock.mockResolvedValue({ type: '3_button', navigationBarHeight: 48 });
 
-        renderHook(() => Module.useNavigationMode());
+        await renderHook(() => Module.useNavigationMode());
         await act(async () => {});
         expect(mock).toHaveBeenCalledTimes(1);
 
@@ -462,7 +464,7 @@ describe('index.tsx', () => {
     it('resolves to gesture navigation on iOS without calling the native module', async () => {
       Platform.OS = 'ios';
 
-      const { result } = renderHook(() => Module.useNavigationMode());
+      const { result } = await renderHook(() => Module.useNavigationMode());
       await waitFor(() => expect(result.current.loading).toBe(false));
 
       expect(result.current).toEqual({

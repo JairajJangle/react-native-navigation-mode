@@ -6,6 +6,7 @@
       "env": ["ORG_GRADLE_PROJECT_newArchEnabled"],
       "inputs": [
         "$TURBO_ROOT$/package.json",
+        "$TURBO_ROOT$/react-native.config.js",
         "$TURBO_ROOT$/android",
         "!$TURBO_ROOT$/android/build",
         "$TURBO_ROOT$/src/*.ts",
@@ -16,6 +17,7 @@
         "!android/build",
         "!android/app/build",
         "!android/app/.cxx",
+        "react-native.config.js",
         "src/*.ts",
         "src/*.tsx"
       ],
@@ -25,6 +27,7 @@
       "env": ["RCT_NEW_ARCH_ENABLED"],
       "inputs": [
         "$TURBO_ROOT$/package.json",
+        "$TURBO_ROOT$/react-native.config.js",
         "$TURBO_ROOT$/*.podspec",
         "$TURBO_ROOT$/ios",
         "$TURBO_ROOT$/src/*.ts",
@@ -35,6 +38,7 @@
         "ios",
         "!ios/build",
         "!ios/Pods",
+        "react-native.config.js",
         "src/*.ts",
         "src/*.tsx"
       ],

@@ -7,7 +7,13 @@ module.exports = {
     },
   ],
   plugins: [
-    '@semantic-release/commit-analyzer', // Analyzes commits for version bumping
+    [
+      '@semantic-release/commit-analyzer', // Analyzes commits for version bumping
+      {
+        // Same preset as the release notes, so `feat!:` releases a major
+        preset: 'conventionalcommits',
+      },
+    ],
     [
       '@semantic-release/release-notes-generator', // Generates release notes
       {

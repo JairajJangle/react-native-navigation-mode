@@ -12,8 +12,8 @@ module.exports = {
       root: path.join(__dirname, '..'),
       platforms: {
         // Codegen script incorrectly fails without this
-        // So we explicitly specify the platforms with empty object
-        ios: {},
+        // So we explicitly specify the platform with empty object.
+        // iOS stays out, so that the library's own config applies to it.
         android: {},
       },
     },

@@ -66,6 +66,8 @@ npm install react-native-navigation-mode
 ```
 
 > **Note:** Auto-linking should handle setup automatically for all newer RN versions.
+>
+> On iOS the library works with both Swift Package Manager and CocoaPods. No extra setup is needed.
 
 #### Expo (Managed Workflow)
 
@@ -189,7 +191,7 @@ console.log('Navigation bar height:', height); // number (dp)
 ```
 
 > **Note**
-> The returned value is the **thickness of the navigation bar on whichever single edge it currently occupies** — the bottom in portrait (and on most tablets), but the **left or right edge in landscape** with 2-/3-button navigation on phones. When you read it through the `useNavigationMode` hook, it updates automatically as the device rotates.
+> The returned value is the **thickness of the navigation bar on whichever single edge it currently occupies**: the bottom in portrait (and on most tablets), but the **left or right edge in landscape** with 2-/3-button navigation on phones. When you read it through the `useNavigationMode` hook, it updates automatically as the device rotates.
 >
 > Because the bar can sit on a side edge, applying this value blindly as `paddingBottom` is only correct in portrait. For per-edge layout (e.g. landscape), reserve space on the matching edge, or pair it with [`react-native-safe-area-context`](https://github.com/AppAndFlow/react-native-safe-area-context) insets.
 
@@ -231,7 +233,7 @@ export default function AdaptiveUI() {
     <View 
       style={{
         // In portrait the nav bar is at the bottom. In landscape on phones the
-        // 2-/3-button bar moves to a side edge — see the note under
+        // 2-/3-button bar moves to a side edge, see the note under
         // `getNavigationBarHeight` for correct per-edge layout.
         paddingBottom: navigationMode?.navigationBarHeight || 0,
       }}>

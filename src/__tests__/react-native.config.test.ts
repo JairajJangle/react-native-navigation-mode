@@ -22,7 +22,9 @@ describe('react-native.config.js', () => {
       ['pack', '--dry-run', '--json', '--ignore-scripts'],
       { cwd: packageRoot, encoding: 'utf8' }
     );
-    const [tarball] = Object.values(JSON.parse(output)) as [
+    // npm 10 prints the output of the `prepare` script before the JSON.
+    const json = output.slice(output.search(/^[[{]/m));
+    const [tarball] = Object.values(JSON.parse(json)) as [
       { files: { path: string }[] },
     ];
 

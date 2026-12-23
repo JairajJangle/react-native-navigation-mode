@@ -1,3 +1,41 @@
+## [1.3.0](https://github.com/JairajJangle/react-native-navigation-mode/compare/v1.2.13...v1.3.0) (2026-12-23)
+
+### Features
+
+* **ios:** support Swift Package Manager ([07ad4d9](https://github.com/JairajJangle/react-native-navigation-mode/commit/07ad4d913c400c1a9662ef3c4c6c5a685b973d5e))
+
+### Documentation
+
+* **contributing:** state that the library has no native ios code ([ce13640](https://github.com/JairajJangle/react-native-navigation-mode/commit/ce13640c5d185f7c534e123dae1eff3d7349b747))
+* state Swift Package Manager and CocoaPods support on iOS ([3683bf8](https://github.com/JairajJangle/react-native-navigation-mode/commit/3683bf8f676332cfd5c98e81b8253b7ea2829c94))
+
+### Miscellaneous Chores
+
+* **deps:** bump cross-spawn, terser and ws ([8100f6d](https://github.com/JairajJangle/react-native-navigation-mode/commit/8100f6dfda5efd06bb559fc595d9a4cf884a2417))
+* **deps:** bump es-toolkit to 1.54.0 ([fccee87](https://github.com/JairajJangle/react-native-navigation-mode/commit/fccee87afc8a622f4cb91b8926a758a597566f08))
+* **deps:** bump postcss-selector-parser and semver ([6151b8d](https://github.com/JairajJangle/react-native-navigation-mode/commit/6151b8d78d499719ed11aa7ab3e55d68e43faa45))
+* **deps:** bump release-it to 21 and node to 24.24.0 ([bb7c402](https://github.com/JairajJangle/react-native-navigation-mode/commit/bb7c40220316d0f4bfc5736a0b1a2b604e783fbf))
+* **deps:** bump vulnerable transitive deps ([9ea6c65](https://github.com/JairajJangle/react-native-navigation-mode/commit/9ea6c65dfa7870a10365807bfa19f99e62c55034))
+* **deps:** bump ws ([13aa9c0](https://github.com/JairajJangle/react-native-navigation-mode/commit/13aa9c0177e884eed0f1c73e7912b26599402ba6))
+* **deps:** patch dependabot security alerts via lockfile refresh ([b0a2018](https://github.com/JairajJangle/react-native-navigation-mode/commit/b0a20180ebd27e5c5939bec4af94874da6032f46))
+* **deps:** patch fast-uri, body-parser and launch-editor advisories ([5d4f0fe](https://github.com/JairajJangle/react-native-navigation-mode/commit/5d4f0fe9470bb477f4ce8837c45dd4d27b1e844f))
+* **deps:** upgrade react native to 0.89.1 and refresh test tooling ([2747d11](https://github.com/JairajJangle/react-native-navigation-mode/commit/2747d11271a4be72661a90a92bfd2f98cc9d8577))
+* **example:** use the autolinking config of the library on iOS ([b34ae90](https://github.com/JairajJangle/react-native-navigation-mode/commit/b34ae908b4e83cc269a9e0cb3419cf8ac8d413e1))
+
+### Continuous Integration
+
+* **ios:** report the real build result and run codegen before pod install ([d1af230](https://github.com/JairajJangle/react-native-navigation-mode/commit/d1af230fdbc8679abb9256dabd5a2d0607c68f6a))
+* release a major for breaking commits ([04afd61](https://github.com/JairajJangle/react-native-navigation-mode/commit/04afd61b38efca4043cacf5a25755339bad78ae7))
+* **release:** list every commit type in release notes ([8698f83](https://github.com/JairajJangle/react-native-navigation-mode/commit/8698f83fec4c881dafc2bdc7dacc90fd9ac1ff83))
+* **turbo:** include library sources in the native build cache key ([760762e](https://github.com/JairajJangle/react-native-navigation-mode/commit/760762e7c5aba8faa1943a8a6eb3d36af04c674a))
+* **turbo:** include the autolinking config in the native build cache key ([16199dc](https://github.com/JairajJangle/react-native-navigation-mode/commit/16199dce864f43002dcafa6ab0e41cb6c0a06ec9))
+
+### Tests
+
+* accept npm 10 pack output ([3db13a6](https://github.com/JairajJangle/react-native-navigation-mode/commit/3db13a6e4bdbcb5ee975983ce9a046e82d2c995e))
+* check that the autolinking config is valid and packed ([e9522eb](https://github.com/JairajJangle/react-native-navigation-mode/commit/e9522ebfaf69f273ebf5eb86ad73c1785c19ddd4))
+* cover hook errors, rotation bursts, ios path and config plugin ([c995a55](https://github.com/JairajJangle/react-native-navigation-mode/commit/c995a55f024ce407dcc4033e89500cb293cfa37d))
+
 ## [1.2.13](https://github.com/JairajJangle/react-native-navigation-mode/compare/v1.2.12...v1.2.13) (2026-09-06)
 
 
